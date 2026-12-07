@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d14">
+<title>RIFTRUN (playtest)</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0b0d14; overflow: hidden; touch-action: none;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; font-family: system-ui, sans-serif; }
+  #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; background: #0b0d14; display: block; outline: none; }
+  .ov { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #d6e8ff; text-align: center; background: #0b0d14; z-index: 10; }
+  .ov h1 { font-weight: 800; letter-spacing: .25em; margin: 0 0 18px; font-size: 34px; color: #9ff3ff;
+    text-shadow: 0 0 18px #26d0ff88; }
+  .ov p { margin: 6px 20px; opacity: .8; font-size: 15px; line-height: 1.4; max-width: 520px; }
+  #bar { width: 240px; height: 6px; border-radius: 3px; background: #1d2333; margin-top: 18px; overflow: hidden; }
+  #fill { width: 0%; height: 100%; background: linear-gradient(90deg, #26d0ff, #ff4fd8); }
+  #start { display: none; margin-top: 22px; padding: 14px 34px; border-radius: 30px; border: 1px solid #9ff3ff;
+    color: #0b0d14; background: #9ff3ff; font-weight: 700; font-size: 17px; letter-spacing: .1em; }
+  #rotate { display: none; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate.on { display: flex; z-index: 20; } }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div class="ov" id="boot">
+  <h1>RIFTRUN</h1>
+  <p id="msg">Loading the playtest...</p>
+  <div id="bar"><div id="fill"></div></div>
+  <button id="start">TAP TO PLAY</button>
+  <p id="hint" style="margin-top:18px;font-size:13px;opacity:.6"></p>
+</div>
+<div class="ov" id="rotate"><h1>&#8635;</h1><p>Turn your phone sideways to play.</p></div>
+<script src="Build/Web.loader.js"></script>
+<script>
+  var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia('(pointer: coarse)').matches);
+  var q = new URLSearchParams(location.search);
+  var dpr = parseFloat(q.get('res')) || Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+  document.getElementById('hint').textContent = mobile
+    ? 'Left thumb: move  ·  Right thumb: aim  ·  Buttons: jump / dash  ·  Auto-fire is on'
+    : 'WASD move  ·  Mouse aim  ·  Space jump  ·  Shift dash  ·  F auto-fire';
+  var canvas = document.getElementById('unity-canvas');
+  createUnityInstance(canvas, {
+    arguments: [],
+    dataUrl: "Build/Web.data.unityweb",
+    frameworkUrl: "Build/Web.framework.js.unityweb",
+    codeUrl: "Build/Web.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "RIFTRUN (playtest)",
+    productVersion: "0.1.0",
+    devicePixelRatio: dpr,
+  }, function (p) { document.getElementById('fill').style.width = Math.round(p * 100) + '%'; })
+  .then(function (inst) {
+    window.unityInstance = inst;
+    document.getElementById('msg').textContent = 'Ready.';
+    document.getElementById('bar').style.display = 'none';
+    var b = document.getElementById('start'); b.style.display = 'block';
+    b.onclick = function () {
+      document.getElementById('boot').style.display = 'none';
+      document.getElementById('rotate').classList.add('on');
+      if (mobile) {
+        var el = document.documentElement;
+        var fs = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : null;
+        if (fs && fs.then) fs.then(function () {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+        }).catch(function () {});
+      }
+      canvas.focus();
+    };
+  }).catch(function (m) { document.getElementById('msg').textContent = 'Could not start: ' + m; });
+</script>
+</body>
+</html>
