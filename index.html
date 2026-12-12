@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -32,20 +32,20 @@
   <p id="hint" style="margin-top:18px;font-size:13px;opacity:.6"></p>
 </div>
 <div class="ov" id="rotate"><h1>&#8635;</h1><p>Turn your phone sideways to play.</p></div>
-<script src="Build/Web.loader.js"></script>
+<script src="Build/Web.loader.js?v=20261212142218"></script>
 <script>
   var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia('(pointer: coarse)').matches);
   var q = new URLSearchParams(location.search);
   var dpr = parseFloat(q.get('res')) || Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
   document.getElementById('hint').textContent = mobile
-    ? 'Left thumb: move  ·  Right thumb: aim  ·  Buttons: jump / dash  ·  Auto-fire is on'
-    : 'WASD move  ·  Mouse aim  ·  Space jump  ·  Shift dash  ·  F auto-fire';
+    ? 'Left thumb: move  Â·  Right thumb: aim  Â·  Buttons: jump / dash  Â·  Auto-fire is on'
+    : 'WASD move  Â·  Mouse aim  Â·  Space jump  Â·  Shift dash  Â·  F auto-fire';
   var canvas = document.getElementById('unity-canvas');
   createUnityInstance(canvas, {
     arguments: [],
-    dataUrl: "Build/Web.data.unityweb",
-    frameworkUrl: "Build/Web.framework.js.unityweb",
-    codeUrl: "Build/Web.wasm.unityweb",
+    dataUrl: "Build/Web.data.unityweb?v=20261212142218",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=20261212142218",
+    codeUrl: "Build/Web.wasm.unityweb?v=20261212142218",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "RIFTRUN (playtest)",
